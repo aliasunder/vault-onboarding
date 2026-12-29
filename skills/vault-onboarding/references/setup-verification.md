@@ -1,7 +1,8 @@
 # Setup Verification
 
 Per-client verification checklists and troubleshooting. Read this during
-Phase 8 (Verification) of the onboarding interview.
+Phase 5 (plugin walkthrough), Phase 7 (per-client checks), and Phase 8
+(Verification) of the onboarding interview.
 
 ## General Verification
 

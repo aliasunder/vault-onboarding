@@ -18,13 +18,15 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const SKILL_DIR = join(ROOT, "skills", "vault-onboarding")
 const errors: string[] = []
 
-const check = (label: string, ok: boolean, detail = ""): void => {
+const check = (label: string, ok: boolean, detail?: string): void => {
   if (ok) {
     console.log(`PASS  ${label}`)
-  } else {
-    errors.push(`${label}: ${detail}`)
-    console.log(`FAIL  ${label}: ${detail}`)
+    return
   }
+
+  const failure = detail ? `${label}: ${detail}` : label
+  errors.push(failure)
+  console.log(`FAIL  ${failure}`)
 }
 
 const mdFilesUnder = (dir: string): string[] => {
@@ -50,13 +52,17 @@ const FRONTMATTER_BLOCK = /^---\n([\s\S]*?)\n---\n/
 // Each matches its key at the start of a frontmatter line.
 const NAME_KEY = /^name:/m
 const DESCRIPTION_KEY = /^description:/m
+const findFrontmatterProblem = (text: string): string | undefined => {
+  const block = text.match(FRONTMATTER_BLOCK)
+
+  if (!block) return "no frontmatter block"
+  if (!NAME_KEY.test(block[1])) return "no `name:` key"
+  if (!DESCRIPTION_KEY.test(block[1])) return "no `description:` key"
+  return undefined
+}
 const skillText = read(join(SKILL_DIR, "SKILL.md"))
-const frontmatter = skillText.match(FRONTMATTER_BLOCK)
-check(
-  "SKILL.md frontmatter has name + description",
-  frontmatter !== null && NAME_KEY.test(frontmatter[1]) && DESCRIPTION_KEY.test(frontmatter[1]),
-  "missing frontmatter block or required keys",
-)
+const frontmatterProblem = findFrontmatterProblem(skillText)
+check("SKILL.md frontmatter has name + description", !frontmatterProblem, frontmatterProblem)
 
 // 2. Markers are well formed when every line's {{ and }} counts agree.
 const occurrences = (text: string, token: string): number => text.split(token).length - 1
@@ -80,7 +86,7 @@ const CONDITIONAL = /\{\{([#^/])(IF_[A-Z0-9_]+)\}\}/g
 for (const path of assetFiles) {
   const stack: Array<{ name: string; line: number }> = []
   // The first mismatch stops the scan, so the loop threads it through this variable.
-  let problem: string | null = null
+  let problem: string | undefined
   const lines = read(path).split("\n")
   outer: for (const [index, line] of lines.entries()) {
     for (const match of line.matchAll(CONDITIONAL)) {
@@ -97,14 +103,10 @@ for (const path of assetFiles) {
   }
   const unclosed = stack.at(-1)
 
-  if (problem === null && unclosed) {
+  if (!problem && unclosed) {
     problem = `unclosed ${unclosed.name} opened on line ${unclosed.line}`
   }
-  if (problem === null) {
-    check(`conditional nesting: ${rel(path)}`, true)
-  } else {
-    check(`conditional nesting: ${rel(path)}`, false, problem)
-  }
+  check(`conditional nesting: ${rel(path)}`, !problem, problem)
 }
 
 // 4. Internal path references in SKILL.md and references/ resolve on disk.
@@ -167,7 +169,11 @@ for (const single of [
 // 7. Heading cross-references resolve when a quoted heading name paired with a
 //    backtick-quoted reference-file path names an actual heading in the target
 //    file. This catches heading renames that silently break navigation aids.
+// Matches a quoted heading before its file, as in "Heading" in `references/file.md`;
+// group 1 captures the heading and group 2 the file.
 const HEADING_XREF_A = /"([^"]+)"\s+(?:section\s+of|in)\s+`(references\/[A-Za-z0-9_\-./]+\.md)`/g
+// Matches a quoted heading after its file, as in `references/file.md` → "Heading";
+// group 1 captures the file and group 2 the heading.
 const HEADING_XREF_B = /`(references\/[A-Za-z0-9_\-./]+\.md)`\s*→\s*"([^"]+)"/g
 // Matches an unquoted Title-Case heading named as a table, section, walkthrough or
 // list of the file, e.g. "per the Skill Placement table in `references/generated-skills-guide.md`".
@@ -193,16 +199,13 @@ for (const path of xrefFiles) {
       mismatches.push(`"${heading}" not found in ${refFile}`)
     }
   }
-  // Pattern A: "Heading" section of / in `references/file.md`
   for (const match of text.matchAll(new RegExp(HEADING_XREF_A))) {
     checkXref(match[1], match[2])
   }
-  // Pattern B: `references/file.md` → "Heading"
   for (const match of text.matchAll(new RegExp(HEADING_XREF_B))) {
     checkXref(match[2], match[1])
   }
-  // Pattern C: Skill Placement table in `references/file.md` (unquoted).
-  // A sentence-leading "The" is part of the prose, not the heading.
+  // A "The" that opens the sentence is prose, so it is cut before the heading is looked up.
   for (const match of text.matchAll(new RegExp(HEADING_XREF_C))) {
     checkXref(match[1].replace(/^The\s+/, ""), match[2])
   }
@@ -219,6 +222,7 @@ for (const path of xrefFiles) {
 //    Phase 7 mapping without changing the overall folder count.
 const INSTRUCTION_DIR = join(SKILL_DIR, "assets", "templates", "instructions")
 const onDisk = new Set(readdirSync(INSTRUCTION_DIR).filter((name) => name.endsWith(".md")))
+// Matches a backtick-quoted Markdown file name; group 1 captures the name.
 const TEMPLATE_NAME = /`([A-Za-z0-9_-]+\.md)`/g
 // Matches the Phase 7 client-mapping table from its intro sentence through the
 // header and separator rows; group 1 captures the body rows up to the next blank
@@ -244,7 +248,9 @@ const inTableNotOnDisk = [...inTable].filter((name) => !onDisk.has(name)).toSort
 check(
   "instruction template table lists all files on disk",
   onDiskNotInTable.length === 0,
-  `on disk but not in table: ${onDiskNotInTable.join(", ")}`,
+  tableSection
+    ? `on disk but not in table: ${onDiskNotInTable.join(", ")}`
+    : "no client template table found after its intro sentence",
 )
 check(
   "instruction template table lists no missing files",

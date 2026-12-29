@@ -42,7 +42,7 @@ const optimizePng = (pngPath: string): void => {
 
   console.warn(
     "⚠  optipng not found — PNG saved without optimization\n" +
-      "   install via: brew install optipng (macOS) or apt-get install optipng (Linux)",
+      "   to optimize it, install optipng from https://optipng.sourceforge.net/",
   )
 }
 
