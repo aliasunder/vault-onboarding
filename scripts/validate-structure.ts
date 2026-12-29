@@ -86,7 +86,7 @@ const CONDITIONAL = /\{\{([#^/])(IF_[A-Z0-9_]+)\}\}/g
 for (const path of assetFiles) {
   const stack: Array<{ name: string; line: number }> = []
   // The first mismatch stops the scan, so the loop threads it through this variable.
-  let problem: string | null = null
+  let problem: string | undefined
   const lines = read(path).split("\n")
   outer: for (const [index, line] of lines.entries()) {
     for (const match of line.matchAll(CONDITIONAL)) {
@@ -103,14 +103,10 @@ for (const path of assetFiles) {
   }
   const unclosed = stack.at(-1)
 
-  if (problem === null && unclosed) {
+  if (!problem && unclosed) {
     problem = `unclosed ${unclosed.name} opened on line ${unclosed.line}`
   }
-  if (problem === null) {
-    check(`conditional nesting: ${rel(path)}`, true)
-  } else {
-    check(`conditional nesting: ${rel(path)}`, false, problem)
-  }
+  check(`conditional nesting: ${rel(path)}`, !problem, problem)
 }
 
 // 4. Internal path references in SKILL.md and references/ resolve on disk.
@@ -252,7 +248,9 @@ const inTableNotOnDisk = [...inTable].filter((name) => !onDisk.has(name)).toSort
 check(
   "instruction template table lists all files on disk",
   onDiskNotInTable.length === 0,
-  `on disk but not in table: ${onDiskNotInTable.join(", ")}`,
+  tableSection
+    ? `on disk but not in table: ${onDiskNotInTable.join(", ")}`
+    : "no client template table found after its intro sentence",
 )
 check(
   "instruction template table lists no missing files",
