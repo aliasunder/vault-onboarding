@@ -101,7 +101,7 @@ color and cyan as the accent.
 
 <!-- distilled from vault Reference/code-standards-* on 2026-12-29; refresh (merges, keeps hand edits): run the sync-code-standards skill -->
 
-This repo is primarily markdown (SKILL.md, references, templates, README) with TypeScript in `scripts/`. Docs standards apply everywhere; TS and comment standards apply to `scripts/`; the last subsection covers `.github/workflows/` and `package.json` as well. There is no test suite; CI runs `scripts/validate-structure.ts`.
+This repo is primarily markdown (SKILL.md, references, templates, README) with TypeScript in `scripts/`. Docs standards apply everywhere; TS and comment standards apply to `scripts/`; the last subsection covers `.github/workflows/` as well. There is no test suite; CI runs `scripts/validate-structure.ts`.
 
 These rules are authoring guidance: apply them to the prose and code you write. An existing file that predates a rule is brought into line when a change already edits that passage, never in a sweep of its own.
 
@@ -194,8 +194,7 @@ These rules are authoring guidance: apply them to the prose and code you write. 
 - File and process work uses Node built-ins (`node:fs`, `node:path`, `node:child_process`). The synchronous `node:fs` calls are the default; use `fs/promises` where file modes or an atomic rename matter. Never Bun-only APIs (`Bun.Glob`, `Bun.spawn`, `Bun.$`), because Node runs every script in `scripts/` (see Development Guidelines).
 - Scripts are `.ts` files with erasable syntax only (no enums or namespaces), because Node's type stripping deletes type annotations but cannot compile other TypeScript syntax.
 
-### Checks, workflows and dependencies
+### Checks and workflows
 
 - Before committing a new check in `scripts/validate-structure.ts`, break the file it guards and watch the check fail for that reason, then undo only that break.
 - Run a new or changed workflow `run:` step under `bash -e` before pushing, because Actions does. NEVER run a line that pushes, tags or creates a release: try the step's other lines in a scratch copy. Use `if … then … fi` over `[ test ] && command`: as a step's last line, a false test fails the step.
-- An advisory with a patched release is fixed even when the vulnerable code only runs in repo tooling: an exact `overrides` entry in `package.json`, scoped to the parent that blocks the update and dropped once that parent's range admits the fix. With no patch and a path that never runs, dismiss the alert with a note on when to revisit it.
