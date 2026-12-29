@@ -233,8 +233,7 @@ Then deliver to each client the user selected:
 | Claude Code | `~/.claude/skills/<name>/SKILL.md` | Write to disk |
 | Agent Skills standard | `~/.agents/skills/<name>/SKILL.md` | Write to disk |
 | Perplexity | Personal skill library | Save via the client's own skill-save path (an agent running in Perplexity can save directly). `npx skills add` does NOT apply; for third-party skills, the user adds a release zip from the skill's GitHub releases |
-| claude.ai / Claude Desktop | Uploaded skill | Emit the skill as an uploadable file and point the user at the skills upload surface |
-| Cowork | Output content for user to add | Display to user |
+| claude.ai / Claude Desktop (Cowork) | Uploaded skill | Emit the skill as an uploadable file and point the user at the skills upload surface |
 | No skill mechanism | That client's instruction block | Fold the skill's trigger behavior into the instruction file generated in Phase 7 |
 
 For Claude Code users, check if `~/.claude/skills/` exists. If not, check

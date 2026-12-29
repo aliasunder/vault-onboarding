@@ -57,7 +57,7 @@ need to be exhaustive.
 
 Find the project's hub file — the single per-project instruction file whose
 name was resolved during onboarding:
-- Claude Code: project `CLAUDE.md` or `CLAUDE.local.md`
+- Claude Code: project `CLAUDE.md`
 - Cowork: the bound folder's `CLAUDE.md`
 - Other clients: the project's `AGENTS.md` (the default for non-Claude
   setups, including clients like Perplexity that read files without
