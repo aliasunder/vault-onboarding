@@ -121,7 +121,7 @@ Each component can be added independently after the initial onboarding.
 3. Add board reconciliation to session-end (if boards exist)
 4. Add memory review to session-end (if memory exists)
 
-## Advanced Features (Not in V1)
+## Advanced Features
 
 These features are part of the mature system but are too complex for initial
 onboarding. They can be adopted manually after the user is comfortable with

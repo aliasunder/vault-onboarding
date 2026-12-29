@@ -101,7 +101,7 @@ color and cyan as the accent.
 
 <!-- distilled from vault Reference/code-standards-* on 2026-12-29; refresh (merges, keeps hand edits): run the sync-code-standards skill -->
 
-This repo is primarily markdown (SKILL.md, references, templates, README) with TypeScript in `scripts/`. Docs standards apply everywhere; TS and comment standards apply to `scripts/`. There is no test suite; CI runs `scripts/validate-structure.ts`.
+This repo is primarily markdown (SKILL.md, references, templates, README) with TypeScript in `scripts/`. Docs standards apply everywhere; TS and comment standards apply to `scripts/`; the last subsection covers `.github/workflows/` and `package.json` as well. There is no test suite; CI runs `scripts/validate-structure.ts`.
 
 These rules are authoring guidance: apply them to the prose and code you write. An existing file that predates a rule is brought into line when a change already edits that passage, never in a sweep of its own.
 
