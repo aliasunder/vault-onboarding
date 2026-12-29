@@ -115,9 +115,8 @@ These rules are authoring guidance: apply them to the prose and code you write. 
 
 **The authoring test** — line-level fact-checking cannot validate a document. For each reader the doc serves (a non-technical vault owner, an agent following SKILL.md), walk the whole artifact: sentence, placement, format, sibling contradictions, purpose. After editing one section, re-read the whole document, not the diff.
 
-**What goes into a document:**
-- Every document: before you add a detail, decide whether its reader needs it there and how deep it has to go. How a script works inside stays in the script.
-- README.md: add a detail when it changes what the reader would choose or do. The inventories under Lockstep always stay current.
+**Additions start from the reader, not the finding.** When a review finding says a doc omits or overstates something, decide what that doc's reader needs and at what level of detail, then extend, generalize, relocate or cut. Never append the code's own detail by reflex.
+- README.md: an addition made for a finding must change the reader's decision (the inventory updates under Lockstep always go in). Fit it into the item it belongs to, or regroup the items to hold it, before adding a bullet. Items that work keep their words and order.
 - SECURITY.md carries only what a vulnerability reporter needs: scope, how to report, and which versions are supported.
 
 **Language:**
